@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lista de Tareas</title>
+  <style>
+    /* Estilos básicos */
+    body { font-family: Arial; padding: 20px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 5px; display: flex; align-items: center; }
+    li.completed { text-decoration: line-through; color: gray; }
+    input[type="checkbox"] { margin-right: 10px; }
+  </style>
+</head>
+<body>
+  <input type="text" id="tareaInput" placeholder="Nueva tarea">
+  <button onclick="agregarTarea()">Agregar</button>
+  <select id="filtro" onchange="filtrarTareas()">
+    <option value="todas">Todas</option>
+    <option value="completadas">Completadas</option>
+    <option value="pendientes">Pendientes</option>
+  </select>
+  <ul id="listaTareas"></ul>
+
+  <script>
+    // Inicializar tareas desde LocalStorage
+    let tareas = JSON.parse(localStorage.getItem('tareas')) || [];
+
+    function agregarTarea() {
+      const input = document.getElementById('tareaInput');
+      const texto = input.value.trim();
+      if (texto) {
+        tareas.push({ texto: texto, completada: false });
+        localStorage.setItem('tareas', JSON.stringify(tareas));
+        input.value = '';
+        mostrarTareas();
+      }
+    }
+
+    function filtrarTareas() {
+      const filtro = document.getElementById('filtro').value;
+      sessionStorage.setItem('filtro', filtro);
+      mostrarTareas();
+    }
+
+    function mostrarTareas() {
+      const filtro = sessionStorage.getItem('filtro') || 'todas';
+      const lista = document.getElementById('listaTareas');
+      lista.innerHTML = '';
+      tareas.forEach((tarea, index) => {
+        if (filtro === 'todas' ||
+            (filtro === 'completadas' && tarea.completada) ||
+            (filtro === 'pendientes' && !tarea.completada)) {
+          const li = document.createElement('li');
+          if (tarea.completada) {
+            li.classList.add('completed');
+          }
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = tarea.completada;
+          checkbox.onchange = () => {
+            tarea.completada = checkbox.checked;
+            localStorage.setItem('tareas', JSON.stringify(tareas));
+            mostrarTareas();
+          };
+          li.appendChild(checkbox);
+          li.appendChild(document.createTextNode(tarea.texto));
+          lista.appendChild(li);
+        }
+      });
+    }
+
+    // Mostrar tareas al cargar
+    mostrarTareas();
+  </script>
+</body>
+</html>
